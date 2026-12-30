@@ -220,3 +220,14 @@ main .layout .main-column > .city-section{display:none!important}
 .home-footer{width:min(100% - 48px,1120px);margin:0 auto;padding:20px 0 24px;display:flex;justify-content:space-between;gap:16px;border-top:1px solid #e7e9e1;color:#8b958d;font-size:10px}
 .home-footer span:first-child{font-weight:700;color:#53675a}
 @media(max-width:620px){.home-header{height:70px;padding:0 18px}.home-header-note{font-size:10px}.home-main{width:calc(100% - 36px);padding-top:48px}.home-main h1{letter-spacing:-2px}.home-intro{font-size:14px}.home-choice-section{margin-top:35px}.home-choice-grid{grid-template-columns:1fr}.home-choice-card{min-height:250px;padding:23px}.home-footer{width:calc(100% - 36px);font-size:9px}}
+
+
+/* Registration credentials and first-login password reset */
+.registration-credentials{border:1px solid #d6e2d6;background:#f7faf5;border-radius:14px;padding:22px;margin-top:20px}
+.registration-credentials h2{font:700 22px Manrope,sans-serif;margin:0 0 8px}
+.credential-row{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:13px 0;border-bottom:1px solid #e0e8dd}
+.credential-row span{grid-column:1/-1;font-size:11px;color:#6d7b70}
+.credential-row strong{font:700 16px Manrope,sans-serif;overflow-wrap:anywhere;color:#315d4d}
+.credential-row button{border:1px solid #cad9c9;background:white;color:#315d4d;border-radius:7px;padding:7px 10px;font-size:11px;font-weight:700}
+.registration-credentials .registration-submit{margin-top:16px}
+#resetPasswordForm[hidden]{display:none!important}
