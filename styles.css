@@ -151,5 +151,6 @@ body.repla-logged-out footer{display:none!important}
 .discovery-modes{display:grid;grid-template-columns:1fr;gap:7px;margin:4px 0 8px}.discovery-mode{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;align-items:center;text-align:left;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}.discovery-mode>span{grid-row:span 2;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#f1f4ee;color:var(--green);font-size:16px}.discovery-mode b{font-size:11px}.discovery-mode small{font-size:9px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}.discovery-mode.active{border-color:#89a891;background:#edf4eb;box-shadow:0 0 0 1px #dce9dd inset}.enrolment-panel .city-heading{margin-top:2px}.enrolment-panel .city-heading h2{font-size:17px}.city-select-label,#citySelect{display:none!important}@media(max-width:820px){.discovery-modes{grid-template-columns:repeat(3,minmax(0,1fr))}.discovery-mode{grid-template-columns:1fr;gap:5px;align-items:start}.discovery-mode>span{grid-row:auto}}
 
 
-/* Keep the home screen focused on the three discovery modes; hide the old city/category subscription block pending a dedicated discovery flow. */
-.city-section{display:none!important}
+/* Remove the old discovery heading, category cards and category subscription panel from the home screen. */
+main .layout .main-column > .city-section{display:none!important}
+#discoveryEyebrow,#discoveryHeading,#cityName,#cityCategories,#subscribeCategory{display:none!important}
