@@ -1,83 +1,24 @@
 import { useEffect, useState } from 'react';
 import '../styles.css';
-
-function WelcomeHome() {
-  return (
-    <div className="home-shell">
-      <header className="home-header">
-        <a className="home-brand" href="./" aria-label="Repla home"><span>r.</span> repla</a>
-        <span className="home-header-note">Local experiences, shared</span>
-      </header>
-      <main className="home-main">
-        <div className="home-eyebrow"><span className="home-eyebrow-dot" /> YOUR LOCAL WORLD, MADE MORE USEFUL</div>
-        <h1>Good places.<br /><em>Real experiences.</em></h1>
-        <p className="home-intro">Discover helpful experiences shared by people around you — from the places you visit every day to the places you explore when travelling.</p>
-        <section className="home-choice-section" aria-labelledby="home-choice-title">
-          <div className="home-choice-heading">
-            <h2 id="home-choice-title">Welcome to Repla</h2>
-            <p>Choose how you’d like to get started.</p>
-          </div>
-          <div className="home-choice-grid">
-            <article className="home-choice-card home-create-card">
-              <div className="home-card-icon">✳</div>
-              <div className="home-card-kicker">NEW TO REPLA?</div>
-              <h3>Create your profile</h3>
-              <p>Set up your profile and choose the areas and categories you want to explore.</p>
-              <button className="home-primary-button" onClick={() => { window.location.href = window.location.pathname + '?register=1'; }}>Create a profile <span>→</span></button>
-            </article>
-            <article className="home-choice-card">
-              <div className="home-card-icon home-signin-icon">↗</div>
-              <div className="home-card-kicker">ALREADY A MEMBER?</div>
-              <h3>Sign in to Repla</h3>
-              <p>Continue with a profile you’ve already created on this device.</p>
-              <button className="home-secondary-button" onClick={() => { window.location.href = window.location.pathname + '?signin=1'; }}>Sign in <span>→</span></button>
-            </article>
-          </div>
-        </section>
-        <div className="home-bottom-note"><span>⌂</span><p><strong>Your experience, your choice.</strong><br />Follow only the places and categories that matter to you. Your feed starts with your interests.</p></div>
-      </main>
-      <footer className="home-footer"><span>r. repla</span><span>Discover locally. Share thoughtfully.</span></footer>
-    </div>
-  );
-}
-
-export default function App() {
-  const [markup, setMarkup] = useState('');
-  const [loadError, setLoadError] = useState(false);
-  const query = new URLSearchParams(window.location.search);
-  const showLegacy = query.get('register') === '1' || query.get('signin') === '1' || query.get('app') === '1';
-
-  useEffect(() => {
-    if (!showLegacy) return;
-    let active = true;
-    fetch(`${import.meta.env.BASE_URL}legacy.html`)
-      .then((response) => {
-        if (!response.ok) throw new Error('Could not load the Repla interface');
-        return response.text();
-      })
-      .then((html) => { if (active) setMarkup(html); })
-      .catch(() => { if (active) setLoadError(true); });
-    return () => { active = false; };
-  }, [showLegacy]);
-
-  useEffect(() => {
-    if (!markup) return;
-    let cancelled = false;
-    const loadScript = (src) => new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = `${import.meta.env.BASE_URL}${src}?v=20261230-supabase1`;
-      script.onload = resolve;
-      script.onerror = reject;
-      document.body.appendChild(script);
-    });
-    loadScript('settings.js')
-      .then(() => loadScript('app.js'))
-      .catch(() => { if (!cancelled) setLoadError(true); });
-    return () => { cancelled = true; };
-  }, [markup]);
-
-  if (!showLegacy) return <WelcomeHome />;
-  if (loadError) return <main className="react-load-error"><h1>Repla couldn’t load</h1><p>Please refresh the page. If the problem continues, check the latest deployment.</p></main>;
-  if (!markup) return <main className="react-loading"><p>Loading Repla…</p></main>;
-  return <div id="repla-legacy-root" dangerouslySetInnerHTML={{ __html: markup }} />;
+const blank={line1:'',line2:'',city:'',postcode:'',country:'United Kingdom'};
+const fresh=()=>({firstName:'',lastName:'',email:'',phone:'',home:{...blank},work:{...blank},same:false});
+const initialMode=()=>{const q=new URLSearchParams(location.search);return q.has('register')?'register':q.has('signin')?'signin':'welcome'};
+export default function App(){
+ const [mode,setMode]=useState(initialMode),[client,setClient]=useState(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[form,setForm]=useState(fresh),[credentials,setCredentials]=useState(null),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[newPassword,setNewPassword]=useState(''),[user,setUser]=useState(null),[profile,setProfile]=useState(null),[reset,setReset]=useState(false);
+ useEffect(()=>{let live=true;(async()=>{try{const c=window.REPLA_CONFIG;if(!c?.supabaseUrl||!c?.supabaseAnonKey)throw Error('Supabase settings are missing.');const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sb=createClient(c.supabaseUrl,c.supabaseAnonKey);if(!live)return;setClient(sb);const {data:{session}}=await sb.auth.getSession();if(session?.user){const {data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();if(error)throw Error('Could not load your profile. Confirm the profiles table and policies are set up in Supabase.');if(live){setUser(session.user);setProfile(data);setReset(!!data.must_reset_password);setMode('account');}}}catch(e){if(live)setStatus(e.message)}finally{if(live)setLoading(false)}})();const pop=()=>setMode(initialMode());addEventListener('popstate',pop);return()=>{live=false;removeEventListener('popstate',pop)}},[]);
+ const go=m=>{const url=new URL(location.href);url.search=m==='register'?'?register=1':m==='signin'?'?signin=1':m==='account'?'?app=1':'';history.pushState({},'',url);setMode(m);setStatus('');setCredentials(null)};
+ const p=(key,val)=>setForm(o=>({...o,[key]:val})),addr=(type,key,val)=>setForm(o=>{const n={...o,[type]:{...o[type],[key]:val}};if(type==='home'&&o.same)n.work={...n.home};return n});
+ async function register(e){e.preventDefault();setBusy(true);setStatus('');const uid='REPLA-'+String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),temp='Rp!'+Array.from(crypto.getRandomValues(new Uint8Array(18)),n=>n.toString(36).padStart(2,'0')).join('').slice(0,16)+'Z9';const address=a=>Object.fromEntries(Object.entries(a).map(([k,v])=>[k,v.trim()]));try{const {data,error}=await client.auth.signUp({email:form.email.trim().toLowerCase(),password:temp,options:{data:{repla_user_id:uid,first_name:form.firstName.trim(),last_name:form.lastName.trim(),phone:form.phone.trim(),home_address:address(form.home),work_address:address(form.same?form.home:form.work),must_reset_password:true},emailRedirectTo:location.origin+location.pathname+'?signin=1'}});if(error)throw error;if(!data.user)throw Error('Supabase did not create an account.');setCredentials({uid,temp,email:form.email.trim().toLowerCase(),confirm:!data.session});setStatus(data.session?'Account created. Save the details shown below.':'Account created. Check your email for a confirmation link.')}catch(e){setStatus(e.message||'Registration failed.')}finally{setBusy(false)}}
+ async function signIn(e){e.preventDefault();setBusy(true);setStatus('');try{const {data,error}=await client.auth.signInWithPassword({email:email.trim().toLowerCase(),password});if(error)throw error;const {data:pr,error:pe}=await client.from('profiles').select('*').eq('id',data.user.id).single();if(pe)throw Error('Login worked, but Repla could not load the profile. Check the profiles table and its policies.');setUser(data.user);setProfile(pr);setReset(!!pr.must_reset_password);setMode(pr.must_reset_password?'signin':'account');if(pr.must_reset_password)setStatus('For your first login, please choose a new password below.')}catch(e){setStatus(e.message||'Sign-in failed.')}finally{setBusy(false)}}
+ async function changePassword(e){e.preventDefault();setBusy(true);setStatus('');try{if(newPassword.length<10)throw Error('Use at least 10 characters.');const {error}=await client.auth.updateUser({password:newPassword});if(error)throw error;const {error:pe}=await client.from('profiles').update({must_reset_password:false}).eq('id',user.id);if(pe)throw pe;setReset(false);setProfile(o=>({...o,must_reset_password:false}));setStatus('Password updated successfully.');setNewPassword('')}catch(e){setStatus(e.message||'Password update failed.')}finally{setBusy(false)}}
+ async function signOut(){await client?.auth.signOut();setUser(null);setProfile(null);setReset(false);setForm(fresh());go('welcome')}
+ const copy=v=>navigator.clipboard?.writeText(v).then(()=>setStatus('Copied.')).catch(()=>setStatus('Please copy the value manually.'));
+ const addressForm=(type,title)=> <section className="react-address"><div className="react-section-title"><span>{type==='home'?'01':'02'}</span><div><h3>{title}</h3><p>{type==='home'?'Your residential or permanent address.':'Discover useful places around your workplace.'}</p></div></div><div className="react-grid">{[['line1','Address line 1',true],['line2','Address line 2',false],['city','Town / city',true],['postcode','Postcode / ZIP code',true],['country','Country',true]].map(([key,label,req])=><label className="react-field" key={key}><span>{label}{req?' *':''}</span><input value={form[type][key]} onChange={e=>addr(type,key,e.target.value)} required={req&&!(type==='work'&&form.same)} disabled={type==='work'&&form.same} autoComplete={type==='home'?({'line1':'address-line1','line2':'address-line2','city':'address-level2','postcode':'postal-code','country':'country-name'})[key]:'off'} maxLength={120}/></label>)}</div></section>;
+ if(loading)return <div className="screen-center"><b className="loading-mark">r.</b><p>Loading Repla…</p></div>;
+ return <div className="react-app"><header className="react-header"><a href="./" onClick={e=>{e.preventDefault();go('welcome')}} className="react-logo"><b>r.</b> repla</a><span>Local experiences, shared</span>{mode==='account'&&<button className="react-link" onClick={signOut}>Sign out</button>}</header>
+ {mode==='welcome'&&<main className="react-welcome"><div className="react-eyebrow">● YOUR LOCAL WORLD, MADE MORE USEFUL</div><h1>Good places.<br/><em>Real experiences.</em></h1><p className="react-lead">Discover helpful experiences shared by people around you — from places you visit every day to places you explore when travelling.</p><div className="react-choice"><article><small>NEW TO REPLA?</small><h2>Create your profile</h2><p>Set up your details and discover useful local experiences.</p><button className="react-primary" onClick={()=>go('register')}>Create a profile →</button></article><article><small>ALREADY A MEMBER?</small><h2>Sign in to Repla</h2><p>Continue with your Repla account.</p><button className="react-secondary" onClick={()=>go('signin')}>Sign in →</button></article></div></main>}
+ {mode==='register'&&<main className="react-form-screen"><button className="react-back" onClick={()=>go('welcome')}>← Back to Repla</button><section className="react-form-card"><div className="react-brand"><b>r.</b><div><small>WELCOME TO</small><h1>Repla</h1></div></div><h2>Create your profile</h2><p className="react-intro">Tell us a little about yourself to get started.</p>{credentials?<div className="react-credentials"><h2>Account created</h2><p>{credentials.confirm?'Check your email for a confirmation link before signing in.':'Save these details securely. You will need to change your temporary password at first sign-in.'}</p><div><span>Repla user ID</span><strong>{credentials.uid}</strong><button onClick={()=>copy(credentials.uid)}>Copy</button></div><div><span>Temporary password</span><strong>{credentials.temp}</strong><button onClick={()=>copy(credentials.temp)}>Copy</button></div><button className="react-primary react-full" onClick={()=>{setEmail(credentials.email);go('signin')}}>Continue to sign in →</button></div>:<form onSubmit={register}><section className="react-address"><div className="react-section-title"><span>01</span><div><h3>Personal details</h3><p>Your contact information.</p></div></div><div className="react-grid">{[['firstName','First name','text'],['lastName','Last name','text'],['email','Email address','email'],['phone','Phone number','tel']].map(([k,l,t])=><label className="react-field" key={k}><span>{l} *</span><input type={t} autoComplete={({firstName:'given-name',lastName:'family-name',email:'email',phone:'tel'})[k]} value={form[k]} onChange={e=>p(k,e.target.value)} required maxLength={k==='email'?254:80}/></label>)}</div></section>{addressForm('home','Home address')}<label className="react-same"><input type="checkbox" checked={form.same} onChange={e=>setForm(o=>({...o,same:e.target.checked,work:e.target.checked?{...o.home}:o.work}))}/><span><b>My work address is the same as my home address</b><small>Copy your home address into the work address.</small></span></label>{addressForm('work','Work address')}<p className="react-privacy">🔒 Your contact details and exact addresses are private profile information.</p><button className="react-primary react-full" disabled={busy}>{busy?'Creating account…':'Create my Repla profile →'}</button></form>}{status&&<p className="react-status" role="status">{status}</p>}</section></main>}
+ {mode==='signin'&&<main className="react-form-screen"><button className="react-back" onClick={()=>go('welcome')}>← Back to Repla</button><section className="react-signin-card"><div className="react-brand"><b>r.</b><div><small>WELCOME BACK</small><h1>Repla</h1></div></div><h2>{reset?'Choose a new password':'Sign in'}</h2><p className="react-intro">{reset?'Change your temporary password before continuing.':'Use your Repla email address and password.'}</p>{reset?<form onSubmit={changePassword}><label className="react-field"><span>New password *</span><input type="password" minLength={10} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required/></label><button className="react-primary react-full" disabled={busy}>{busy?'Saving…':'Save new password →'}</button></form>:<form onSubmit={signIn}><label className="react-field"><span>Email address *</span><input type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/></label><label className="react-field"><span>Password *</span><input type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><button className="react-primary react-full" disabled={busy}>{busy?'Signing in…':'Sign in →'}</button></form>}{status&&<p className="react-status" role="status">{status}</p>}<p className="react-switch">New to Repla? <button onClick={()=>go('register')}>Create a profile</button></p></section></main>}
+ {mode==='account'&&<main className="react-account"><div className="react-eyebrow">YOUR REPLA PROFILE</div><h1>Welcome, {profile?.first_name||'there'}.</h1><p>Your account details are saved in Repla.</p><section><h2>Personal details</h2><p><b>Name</b><span>{[profile?.first_name,profile?.last_name].filter(Boolean).join(' ')}</span></p><p><b>Email</b><span>{profile?.email||user?.email}</span></p><p><b>Phone</b><span>{profile?.phone||'—'}</span></p><h2>Home address</h2><p><b>Address</b><span>{[profile?.home_address?.line1,profile?.home_address?.line2,profile?.home_address?.city,profile?.home_address?.postcode,profile?.home_address?.country].filter(Boolean).join(', ')}</span></p><h2>Work address</h2><p><b>Address</b><span>{[profile?.work_address?.line1,profile?.work_address?.line2,profile?.work_address?.city,profile?.work_address?.postcode,profile?.work_address?.country].filter(Boolean).join(', ')}</span></p></section></main>}
+ <footer className="react-footer"><b>r. repla</b><span>Discover locally. Share thoughtfully.</span></footer></div>;
 }
