@@ -179,3 +179,7 @@ main .layout .main-column > .city-section{display:none!important}
 .workspace-results .my-stores-panel{margin-top:14px}
 .workspace-results .place-feed[hidden],.workspace-results #placeList[hidden],.workspace-results .my-stores-panel[hidden]{display:none!important}
 @media(max-width:600px){.workspace-choice-grid{grid-template-columns:1fr}.workspace-choice{grid-template-columns:34px minmax(0,1fr)}}
+
+
+/* Keep explicitly hidden interface sections hidden even when component styles set display. */
+[hidden] { display: none !important; }
