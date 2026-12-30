@@ -1,30 +1,19 @@
-# Repla — household updates
+# Repla — location-based community experiences
 
-A responsive web-app starter for household updates linked to an address. Residents can view a feed and manage subscription categories; a demo administrator can publish sample updates.
+Repla is a community-first web app concept for sharing experiences about specific places, with separate feeds for **Local Life** and **Travel Discoveries**.
 
-## Included
-- Responsive dashboard for mobile and desktop
-- Household address and member overview
-- Feed filters and subscription toggles
-- Demo publishing and home settings
-- Browser-local persistence via localStorage
-- GitHub Pages deployment workflow
-- Starter Supabase/Postgres schema in `supabase/schema.sql`
-
-## Deploy to GitHub Pages
-1. Open repository **Settings → Pages**.
-2. Choose **GitHub Actions** as the deployment source.
-3. Push to `main` or run the workflow manually from the Actions tab.
-4. When the workflow succeeds, the published URL appears in Settings → Pages.
+## Current prototype
+- Switch between **Home base**, **Work area**, and optional **Travel destinations**.
+- Keep **Local Life** and **Travel Discoveries** as separate experience types.
+- Choose a city/area and explicitly subscribe to experience categories.
+- Follow individual branches independently through **My Stores**.
+- Browse a branch page with both experience types clearly labelled.
+- Choose the experience type when creating a post.
+- Location profiles, category subscriptions, followed places, and demo posts are stored in the current browser using localStorage.
+- Sample posts are explicitly labelled as sample content.
 
 ## Important limitations
-This version is in demo mode. Data is stored only in the current browser; invitations, login, email delivery, and shared backend persistence are not connected. Do not use it for real household data yet.
+This is still a browser-only prototype. Changes are stored on this device and are not shared with other users. There is no connected authentication, shared database, live business directory, or real cross-user feed yet. The current store and experience listings are sample/demo data, not verified real branch listings or customer reviews. Use an area or town for location discovery; do not enter a full home address into this demo.
 
-## Supabase setup for shared data
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
-2. Configure the project URL and publishable/anon key in `settings.js` (never expose a service-role key in browser code).
-3. Implement secure household creation and invitation acceptance before enabling real membership. The schema intentionally has no client-side policy for adding members.
-4. Add authentication redirect URLs for the deployed site, then test RLS with separate accounts.
-5. Integrate the front-end feed and subscriptions with Supabase and complete a security review before launch.
-
-The SQL is a starter schema, not a production security review. The current front end does not yet read/write the database.
+## GitHub Pages deployment
+The app is deployed through the GitHub Actions workflow in `.github/workflows/pages.yml`. After pushing to `main`, check the Actions tab and wait for the Pages deployment workflow to succeed.
