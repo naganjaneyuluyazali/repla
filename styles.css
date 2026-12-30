@@ -154,3 +154,28 @@ body.repla-logged-out footer{display:none!important}
 /* Remove the old discovery heading, category cards and category subscription panel from the home screen. */
 main .layout .main-column > .city-section{display:none!important}
 #discoveryEyebrow,#discoveryHeading,#cityName,#cityCategories,#subscribeCategory{display:none!important}
+
+
+/* Area-specific discovery and subscriptions workspace */
+.discovery-workspace{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin-bottom:18px;min-width:0}
+.workspace-intro>small,.workspace-label{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--green)}
+.workspace-intro h2{font:700 clamp(21px,3vw,28px) Manrope,sans-serif;letter-spacing:-.5px;margin:7px 0}
+.workspace-intro p{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 20px}
+.workspace-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 18px}
+.workspace-tab{border:1px solid var(--line);border-radius:999px;background:#f7f8f4;padding:9px 13px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer}
+.workspace-tab.active{background:#e9f1e7;border-color:#a8c2aa;color:var(--green)}
+.workspace-empty-note{padding:12px 14px;border-radius:10px;background:#f7f8f4;color:var(--muted);font-size:12px;margin:10px 0 18px}
+.workspace-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 20px}
+.workspace-choice{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+.workspace-choice-emoji{display:grid;place-items:center;width:36px;height:36px;background:#f1f4ee;border-radius:10px;font-size:18px}
+.workspace-choice-copy{min-width:0}
+.workspace-choice-copy b,.workspace-choice-copy small{display:block}
+.workspace-choice-copy b{font-size:12px}
+.workspace-choice-copy small{font-size:10px;line-height:1.5;color:var(--muted);margin-top:4px}
+.workspace-choice button{grid-column:2;justify-self:start;border:1px solid #cbd9cc;border-radius:8px;background:#fff;color:var(--green);font-size:11px;font-weight:800;padding:8px 10px;cursor:pointer}
+.workspace-results{min-width:0}
+.workspace-results .place-list{margin-top:4px}
+.workspace-results .place-feed{margin-top:18px}
+.workspace-results .my-stores-panel{margin-top:14px}
+.workspace-results .place-feed[hidden],.workspace-results #placeList[hidden],.workspace-results .my-stores-panel[hidden]{display:none!important}
+@media(max-width:600px){.workspace-choice-grid{grid-template-columns:1fr}.workspace-choice{grid-template-columns:34px minmax(0,1fr)}}
