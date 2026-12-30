@@ -125,3 +125,23 @@ body.registration-required main>:not(#registrationPage),body.registration-requir
 .subscription-welcome-steps{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
 .subscription-welcome-steps span{font-size:11px;font-weight:700;color:#526458;background:#f2f5ef;border:1px solid #e5ebe1;border-radius:8px;padding:9px 11px}
 #placeList[hidden],.my-stores-panel[hidden],.place-feed[hidden]{display:none!important}
+
+
+/* Welcome, sign-in and sign-out navigation */
+.auth-landing{max-width:620px;margin:28px auto 50px}
+.auth-landing[hidden]{display:none!important}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(24px,5vw,44px);box-shadow:0 12px 40px #1f33260a}
+.auth-card>h2{font:700 25px Manrope,sans-serif;margin:26px 0 8px}
+.auth-copy{font-size:13px;line-height:1.7;margin:0 0 22px}
+.auth-actions{display:grid;gap:10px}
+.auth-secondary{width:100%;border:1px solid #cfdcd0;background:#fff;color:var(--green);border-radius:11px;padding:14px 18px;font-size:13px;font-weight:800}
+.auth-demo-note{font-size:11px;line-height:1.6;background:#f6f5f0;border-radius:9px;padding:11px;color:#69766e}
+#signInForm{margin-top:18px}
+#signInForm[hidden]{display:none!important}
+.auth-signout{border:1px solid #dce4dc;background:#fff;color:var(--green);border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700}
+.auth-signout[hidden]{display:none!important}
+body.repla-logged-out main>:not(#authLanding){display:none!important}
+body.repla-logged-out main{max-width:760px;padding-top:24px}
+body.repla-logged-out #authLanding{display:block}
+body.repla-logged-out #registrationPage{display:none!important}
+body.repla-logged-out footer{display:none!important}
