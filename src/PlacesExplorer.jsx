@@ -1,0 +1,132 @@
+import { useEffect, useRef, useState } from 'react';
+
+let mapsLoader;
+function loadGoogleMaps(apiKey) {
+  if (window.google?.maps?.importLibrary) return Promise.resolve(window.google.maps);
+  if (mapsLoader) return mapsLoader;
+  mapsLoader = new Promise((resolve, reject) => {
+    const callbackName = '__replaGoogleMapsReady';
+    window[callbackName] = () => resolve(window.google.maps);
+    const script = document.createElement('script');
+    script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&v=weekly&loading=async&libraries=places&callback=' + callbackName;
+    script.async = true;
+    script.onerror = () => { mapsLoader = null; reject(new Error('Google Maps could not load. Check the API key, enabled APIs, website restrictions and billing.')); };
+    document.head.appendChild(script);
+  });
+  return mapsLoader;
+}
+
+const placeTypes = {
+  'Groceries & shops': ['supermarket', 'grocery_store', 'convenience_store', 'department_store', 'shopping_mall'],
+  'Cafes & restaurants': ['cafe', 'restaurant', 'bakery', 'coffee_shop', 'meal_takeaway'],
+  'Transport': ['transit_station', 'bus_station', 'train_station', 'subway_station', 'taxi_stand'],
+  'Health': ['pharmacy', 'hospital', 'doctor', 'dentist', 'medical_lab'],
+  'Family activities': ['park', 'museum', 'amusement_park', 'aquarium', 'zoo'],
+  'Home & services': ['hardware_store', 'laundry', 'plumber', 'electrician', 'home_goods_store'],
+};
+
+export default function PlacesExplorer({ apiKey, locationText, categories = [] }) {
+  const mapElement = useRef(null);
+  const [places, setPlaces] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [mapReady, setMapReady] = useState(false);
+  const mapRef = useRef(null);
+  const markersRef = useRef([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function searchPlaces() {
+      setError('');
+      setPlaces([]);
+      setMapReady(false);
+      if (!apiKey) {
+        setError('Add a restricted Google Maps browser key in GitHub Actions secrets to enable live place discovery.');
+        return;
+      }
+      if (!locationText?.trim()) {
+        setError('Enter a town or city to find places here.');
+        return;
+      }
+      if (!categories.length) {
+        setError('Choose at least one subscription category to discover matching places.');
+        return;
+      }
+      setLoading(true);
+      try {
+        const maps = await loadGoogleMaps(apiKey);
+        const [{ Map }, { Geocoder }] = await Promise.all([
+          maps.importLibrary('maps'),
+          maps.importLibrary('geocoding'),
+        ]);
+        const { Place, SearchNearbyRankPreference } = await maps.importLibrary('places');
+        const geocoder = new Geocoder();
+        const geocoded = await geocoder.geocode({ address: locationText.trim() });
+        if (cancelled) return;
+        const center = geocoded.results?.[0]?.geometry?.location;
+        if (!center) throw new Error('Google Maps could not find this postcode or town. Try adding the town and postcode.');
+        const map = new Map(mapElement.current, {
+          center,
+          zoom: 13,
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: true,
+          mapId: 'DEMO_MAP_ID',
+        });
+        mapRef.current = map;
+        setMapReady(true);
+        const includedTypes = [...new Set(categories.flatMap(category => placeTypes[category] || []))];
+        const request = {
+          fields: ['displayName', 'formattedAddress', 'location', 'businessStatus', 'primaryType', 'rating', 'userRatingCount', 'googleMapsURI'],
+          locationRestriction: { center, radius: 5000 },
+          maxResultCount: 20,
+          rankPreference: SearchNearbyRankPreference.POPULARITY,
+        };
+        if (includedTypes.length) request.includedTypes = includedTypes;
+        const response = await Place.searchNearby(request);
+        if (cancelled) return;
+        const found = response.places || [];
+        setPlaces(found);
+        markersRef.current.forEach(marker => marker.setMap(null));
+        markersRef.current = found.filter(place => place.location).map(place => new maps.Marker({
+          map,
+          position: place.location,
+          title: place.displayName || 'Place',
+        }));
+        if (found.length) {
+          const bounds = new maps.LatLngBounds();
+          found.forEach(place => { if (place.location) bounds.extend(place.location); });
+          if (!bounds.isEmpty()) map.fitBounds(bounds);
+        }
+      } catch (e) {
+        if (!cancelled) setError(e.message || 'Could not search nearby places.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    searchPlaces();
+    return () => { cancelled = true; };
+  }, [apiKey, locationText, categories.join('|')]);
+
+  const openMaps = place => {
+    const url = place.googleMapsURI || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([place.displayName, place.formattedAddress].filter(Boolean).join(' '));
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
+  return <section className="dashboard-panel places-explorer">
+    <div className="panel-heading">
+      <div><h2>Nearby places</h2><p>Real places matching your subscribed categories, powered by Google Maps.</p></div>
+      {loading && <span className="places-loading">Searching…</span>}
+    </div>
+    {!apiKey ? <div className="places-setup-note"><b>Google Maps setup needed</b><p>{error}</p><ol><li>Create a Google Maps browser key.</li><li>Restrict it to Repla's GitHub Pages domain and the Maps JavaScript API and Places API (New).</li><li>Add it to GitHub Actions secrets as <code>VITE_GOOGLE_MAPS_API_KEY</code>, then redeploy.</li></ol><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noreferrer">Official Google setup guide ↗</a></div>
+      : <>
+        <div className="places-map" ref={mapElement} aria-label="Map of nearby places" />
+        {error && <p className="places-message" role="status">{error}</p>}
+        {!error && !loading && places.length === 0 && <p className="places-message">No matching places found yet. Try a nearby town or select another subscribed category.</p>}
+        {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Within approximately 5 km</span></div>{places.map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
+          <div className="place-result-marker">{index + 1}</div><div className="place-result-copy"><h3>{place.displayName || 'Local place'}</h3><p>{place.formattedAddress || 'Address unavailable'}</p><div className="place-result-meta">{place.rating ? <span>★ {place.rating}{place.userRatingCount ? ' (' + place.userRatingCount + ')' : ''}</span> : null}<span>{(place.primaryType || '').replaceAll('_', ' ')}</span>{place.businessStatus === 'OPERATIONAL' ? <span>Operational</span> : null}</div></div><button className="place-open" onClick={() => openMaps(place)}>Map ↗</button>
+        </article>)}</div>}
+        <div className="places-attribution">Place information provided by Google Maps. Details and ratings may change.</div>
+      </>}
+  </section>;
+}
