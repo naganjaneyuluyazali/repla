@@ -64,3 +64,18 @@ main{padding-top:24px}
 .city-section{margin-top:0!important}
 .city-results{padding:18px}
 .place-feed{margin-top:16px;padding-top:16px}
+
+
+/* Repla location profiles and clearly separated experience types */
+.repla-locations{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fbfcf9;margin-bottom:12px}
+.location-switch-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.location-switch-heading small{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+.location-switch-heading button{border:0;background:transparent;color:var(--green);font-size:11px;font-weight:700;cursor:pointer}
+.location-switch-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.location-tab{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;padding:9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);min-width:0}
+.location-tab b{font-size:11px}.location-tab small{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.location-tab.active{border-color:#89a891;background:#edf4eb}.location-tab:disabled{opacity:.6;cursor:not-allowed}
+.experience-type-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;padding:4px;background:#eef1eb;border-radius:10px}
+.experience-type-switch button{border:0;border-radius:7px;background:transparent;padding:9px 5px;color:#68766d;font-size:10px;font-weight:800;cursor:pointer}
+.experience-type-switch button.active{background:#fff;color:var(--green);box-shadow:0 1px 4px #1c342015}
+@media(max-width:820px){.location-switch-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.location-tab{padding:8px}}
