@@ -9,7 +9,7 @@ create table if not exists public.profiles (
   phone text not null default '',
   home_address jsonb not null default '{}'::jsonb,
   work_address jsonb not null default '{}'::jsonb,
-  must_reset_password boolean not null default true,
+  must_reset_password boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -38,7 +38,7 @@ begin
     coalesce(new.raw_user_meta_data ->> 'phone', ''),
     coalesce(new.raw_user_meta_data -> 'home_address', '{}'::jsonb),
     coalesce(new.raw_user_meta_data -> 'work_address', '{}'::jsonb),
-    true
+    coalesce((new.raw_user_meta_data ->> 'must_reset_password')::boolean, false)
   ) on conflict (id) do nothing;
   return new;
 end;
