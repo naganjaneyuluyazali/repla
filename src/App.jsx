@@ -22,7 +22,7 @@ export default function App() {
     let cancelled = false;
     const loadScript = (src) => new Promise((resolve, reject) => {
       const script = document.createElement('script');
-      script.src = `${import.meta.env.BASE_URL}${src}`;
+      script.src = `${import.meta.env.BASE_URL}${src}?v=20261230-2`;
       script.onload = resolve;
       script.onerror = reject;
       document.body.appendChild(script);
