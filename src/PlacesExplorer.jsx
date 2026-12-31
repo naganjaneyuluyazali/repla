@@ -60,11 +60,38 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [] }
           maps.importLibrary('geocoding'),
         ]);
         const { Place, SearchNearbyRankPreference } = await maps.importLibrary('places');
-        const geocoder = new Geocoder();
-        const geocoded = await geocoder.geocode({ address: locationText.trim() });
+
+        // Prefer the Maps JavaScript Geocoder, but fall back to Places Text Search
+        // when Geocoding is denied by the key's API restrictions. This keeps the
+        // browser key referrer-restricted and avoids calling the Geocoding REST API.
+        let center = null;
+        let geocoderError = null;
+        try {
+          const geocoder = new Geocoder();
+          const geocoded = await geocoder.geocode({ address: locationText.trim() });
+          center = geocoded.results?.[0]?.geometry?.location || null;
+        } catch (e) {
+          geocoderError = e;
+        }
         if (cancelled) return;
-        const center = geocoded.results?.[0]?.geometry?.location;
-        if (!center) throw new Error('Google Maps could not find this postcode or town. Try adding the town and postcode.');
+        if (!center) {
+          try {
+            const addressMatch = await Place.searchByText({
+              textQuery: locationText.trim(),
+              fields: ['location', 'formattedAddress', 'displayName'],
+              maxResultCount: 1,
+            });
+            center = addressMatch.places?.[0]?.location || null;
+          } catch (placesError) {
+            if (geocoderError) {
+              throw new Error('Address lookup was denied. Check that this browser key allows Maps JavaScript API and Places API (New), that billing is active, and that the deployed GitHub Pages referrer is allowed. Details: ' + (geocoderError.message || placesError.message || 'REQUEST_DENIED'));
+            }
+            throw placesError;
+          }
+        }
+        if (!center) {
+          throw new Error('Could not locate this postcode or town. Try including the town and postcode, and confirm Places API (New) is enabled for this key.');
+        }
         const map = new Map(mapElement.current, {
           center,
           zoom: 13,
