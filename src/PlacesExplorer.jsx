@@ -17,7 +17,8 @@ function loadGoogleMaps(apiKey) {
 }
 
 const placeTypes = {
-  'Groceries & shops': ['supermarket', 'grocery_store', 'convenience_store', 'department_store', 'shopping_mall'],
+  'Groceries': ['supermarket', 'grocery_store', 'convenience_store', 'bakery', 'butcher_shop', 'greengrocer'],
+  'Shops & retail': ['department_store', 'shopping_mall', 'clothing_store', 'shoe_store', 'electronics_store', 'home_goods_store', 'hardware_store', 'book_store', 'gift_shop'],
   'Cafes & restaurants': ['cafe', 'restaurant', 'bakery', 'coffee_shop', 'meal_takeaway'],
   'Transport': ['transit_station', 'bus_station', 'train_station', 'subway_station', 'taxi_stand'],
   'Health': ['pharmacy', 'hospital', 'doctor', 'dentist', 'medical_lab'],
