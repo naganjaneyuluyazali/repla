@@ -84,7 +84,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [] }
             center = addressMatch.places?.[0]?.location || null;
           } catch (placesError) {
             if (geocoderError) {
-              throw new Error('Address lookup was denied. Check that this browser key allows Maps JavaScript API and Places API (New), that billing is active, and that the deployed GitHub Pages referrer is allowed. Details: ' + (geocoderError.message || placesError.message || 'REQUEST_DENIED'));
+              throw new Error('Both address lookup methods failed. Geocoding: ' + (geocoderError.message || 'REQUEST_DENIED') + ' Places search: ' + (placesError.message || 'no details') + '. In Google Cloud, confirm this key allows Maps JavaScript API, Geocoding API, and Places API (New), uses Websites/HTTP referrer restrictions for the deployed GitHub Pages domain, and has billing enabled.');
             }
             throw placesError;
           }
