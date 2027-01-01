@@ -26,7 +26,7 @@ const placeTypes = {
   'Home & services': ['hardware_store', 'laundry', 'plumber', 'electrician', 'home_goods_store'],
 };
 
-export default function PlacesExplorer({ apiKey, locationText, categories = [] }) {
+export default function PlacesExplorer({ apiKey, locationText, categories = [], storeCategory = null, selectedStores = [], onToggleStore = () => {} }) {
   const mapElement = useRef(null);
   const [places, setPlaces] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -143,7 +143,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [] }
 
   return <section className="dashboard-panel places-explorer">
     <div className="panel-heading">
-      <div><h2>Nearby places</h2><p>Real places matching your subscribed categories, powered by Google Maps.</p></div>
+      <div><h2>Nearby places</h2><p>Real places matching your subscribed categories, powered by Google Maps.</p>{storeCategory && <p className="store-follow-note">Follow up to 5 {storeCategory.toLowerCase()} stores in this area. {selectedStores.length}/5 selected.</p>}</div>
       {loading && <span className="places-loading">Searching…</span>}
     </div>
     {!apiKey ? <div className="places-setup-note"><b>Google Maps setup needed</b><p>{error}</p><ol><li>Create a Google Maps browser key.</li><li>Restrict it to Repla's GitHub Pages domain and the Maps JavaScript API and Places API (New).</li><li>Add it to GitHub Actions secrets as <code>VITE_GOOGLE_MAPS_API_KEY</code>, then redeploy.</li></ol><a href="https://developers.google.com/maps/documentation/javascript/get-api-key" target="_blank" rel="noreferrer">Official Google setup guide ↗</a></div>
@@ -152,7 +152,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [] }
         {error && <p className="places-message" role="status">{error}</p>}
         {!error && !loading && places.length === 0 && <p className="places-message">No matching places found yet. Try a nearby town or select another subscribed category.</p>}
         {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Within approximately 5 km</span></div>{places.map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
-          <div className="place-result-marker">{index + 1}</div><div className="place-result-copy"><h3>{place.displayName || 'Local place'}</h3><p>{place.formattedAddress || 'Address unavailable'}</p><div className="place-result-meta">{place.rating ? <span>★ {place.rating}{place.userRatingCount ? ' (' + place.userRatingCount + ')' : ''}</span> : null}<span>{(place.primaryType || '').replaceAll('_', ' ')}</span>{place.businessStatus === 'OPERATIONAL' ? <span>Operational</span> : null}</div></div><button className="place-open" onClick={() => openMaps(place)}>Map ↗</button>
+          <div className="place-result-marker">{index + 1}</div><div className="place-result-copy"><h3>{place.displayName || 'Local place'}</h3><p>{place.formattedAddress || 'Address unavailable'}</p><div className="place-result-meta">{place.rating ? <span>★ {place.rating}{place.userRatingCount ? ' (' + place.userRatingCount + ')' : ''}</span> : null}<span>{(place.primaryType || '').replaceAll('_', ' ')}</span>{place.businessStatus === 'OPERATIONAL' ? <span>Operational</span> : null}</div></div>{storeCategory && <button className={selectedStores.some(store => store.id === place.id) ? "place-follow followed" : "place-follow"} onClick={() => onToggleStore({id:place.id,name:place.displayName||"Local store",address:place.formattedAddress||"",url:place.googleMapsURI||""})}>{selectedStores.some(store => store.id === place.id) ? "Following ✓" : "＋ Follow"}</button>}<button className="place-open" onClick={() => openMaps(place)}>Map ↗</button>
         </article>)}</div>}
         <div className="places-attribution">Place information provided by Google Maps. Details and ratings may change.</div>
       </>}
