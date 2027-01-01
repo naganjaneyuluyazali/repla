@@ -129,3 +129,18 @@
 .share-no-categories .react-secondary{margin-top:6px}
 @media(max-width:900px){.share-area-choices{grid-template-columns:1fr}.share-area-card{min-height:0;align-items:center;padding:13px}.share-area-copy{padding-right:22px}.share-area-copy em{margin-top:1px}.share-area-card .share-area-check{top:50%;transform:translateY(-50%)}}
 @media(max-width:620px){.share-hero{padding:22px 18px}.share-hero-mark{flex-basis:44px;height:44px;border-radius:14px}.share-experience-form{padding:22px 17px}.share-fields-grid{grid-template-columns:1fr;gap:0}.share-submit-row{align-items:stretch;flex-direction:column}.share-submit-row .react-primary{width:100%}}
+
+
+/* Futuristic experience-sharing formats */
+.share-kind-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 24px}
+.share-kind-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:150px;padding:18px 16px;border:1px solid var(--border-color,#dfe5ed);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(241,246,255,.72));color:inherit;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.share-kind-card:hover{transform:translateY(-2px);border-color:#8b9df8;box-shadow:0 10px 28px rgba(61,82,160,.10)}
+.share-kind-card.active{border-color:#6678ed;background:linear-gradient(145deg,rgba(235,239,255,.98),rgba(246,241,255,.92));box-shadow:inset 0 0 0 1px rgba(102,120,237,.22),0 8px 24px rgba(61,82,160,.09)}
+.share-kind-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:rgba(102,120,237,.12);color:#5668d9;font-size:20px}
+.share-kind-card b{font-size:14px;letter-spacing:-.01em}
+.share-kind-card small{font-size:12px;line-height:1.45;color:#687387}
+.share-kind-check{position:absolute;top:13px;right:14px;font-size:14px;color:#6574e8}
+.share-context-strip{border:1px solid rgba(105,120,225,.22);background:linear-gradient(110deg,rgba(235,240,255,.8),rgba(249,246,255,.82));border-radius:16px;padding:14px 17px;margin:18px 0 24px}
+.share-hero h2{max-width:660px}
+@media(max-width:760px){.share-kind-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.share-kind-card{min-height:135px;padding:14px 12px}}
+@media(max-width:420px){.share-kind-choices{grid-template-columns:1fr}.share-kind-card{min-height:auto}}
