@@ -144,3 +144,12 @@
 .share-hero h2{max-width:660px}
 @media(max-width:760px){.share-kind-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.share-kind-card{min-height:135px;padding:14px 12px}}
 @media(max-width:420px){.share-kind-choices{grid-template-columns:1fr}.share-kind-card{min-height:auto}}
+
+
+/* Clean, subscription-only business selection in the sharing composer */
+.share-experience-form .share-place-field select{appearance:none;padding-right:42px;background-color:#fbfcff;background-image:linear-gradient(45deg,transparent 50%,#6d7a92 50%),linear-gradient(135deg,#6d7a92 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.share-experience-form .share-place-field select:disabled{color:#7b8798;background-color:#f3f5f9;cursor:not-allowed}
+.share-place-hint{display:block;padding:10px 12px;border:1px solid #e2e7f4;border-radius:10px;background:#f7f8ff;color:#65718a;font-size:11px;line-height:1.6}
+.share-experience-form .share-step-heading>span{display:none}
+.share-experience-form .share-step-heading{margin-bottom:18px}
+.share-experience-form .share-step-heading h3{font-size:17px;letter-spacing:-.3px}
