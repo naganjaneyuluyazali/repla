@@ -30,7 +30,8 @@ export default function App(){
   const place=String(x.place_name||'').trim().toLowerCase();
   return followed.some(store=>String(store.name||'').trim().toLowerCase()===place);
  });
- const shareCategories=categoryMap[shareArea]||[];\n useEffect(()=>{if(shareCategories.length&&!shareCategories.includes(post.category))setPost(o=>({...o,category:shareCategories[0]}))},[shareArea,prefs.homeCategories,prefs.workCategories,prefs.travelCategories]);
+ const shareCategories=categoryMap[shareArea]||[];
+ useEffect(()=>{if(shareCategories.length&&!shareCategories.includes(post.category))setPost(o=>({...o,category:shareCategories[0]}))},[shareArea,prefs.homeCategories,prefs.workCategories,prefs.travelCategories]);
  const copy=v=>navigator.clipboard?.writeText(v).then(()=>setStatus('Copied.')).catch(()=>setStatus('Please copy the value manually.'));
  const addressForm=(type,title)=> <section className="react-address"><div className="react-section-title"><span>{type==='home'?'01':'02'}</span><div><h3>{title}</h3><p>{type==='home'?'Your residential or permanent address.':'Discover useful places around your workplace.'}</p></div></div><div className="react-grid">{[['line1','Address line 1',true],['line2','Address line 2',false],['city','Town / city',true],['postcode','Postcode / ZIP code',true],['country','Country',true]].map(([key,label,req])=><label className="react-field" key={key}><span>{label}{req?' *':''}</span><input value={form[type][key]} onChange={e=>addr(type,key,e.target.value)} required={req&&!(type==='work'&&form.same)} disabled={type==='work'&&form.same} autoComplete={type==='home'?({'line1':'address-line1','line2':'address-line2','city':'address-level2','postcode':'postal-code','country':'country-name'})[key]:'off'} maxLength={120}/></label>)}</div></section>;
  if(loading)return <div className="screen-center"><b className="loading-mark">r.</b><p>Loading Repla…</p></div>;
