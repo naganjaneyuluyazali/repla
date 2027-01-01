@@ -58,3 +58,15 @@
 .feed-next-step .react-primary{flex-shrink:0;margin:0;border-radius:10px;white-space:nowrap}
 .community-feed-panel{scroll-margin-top:18px}
 @media(max-width:560px){.feed-next-step{align-items:stretch;flex-direction:column}.feed-next-step .react-primary{width:100%}}
+
+/* Unified discovery: one view at a time, with sharing on demand */
+.discovery-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.discovery-switch{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#f7f8f5}
+.discovery-view-button{border:0;border-radius:9px;background:transparent;padding:10px 13px;color:#647269;font-size:11px;font-weight:750;white-space:nowrap}
+.discovery-view-button.active{background:#fff;color:var(--green);box-shadow:0 1px 5px rgba(22,52,32,.09)}
+.discovery-share-button{white-space:nowrap;border-radius:10px}
+.community-feed-panel .empty-state{display:flex;align-items:center;flex-direction:column;gap:12px}
+.community-feed-panel .empty-state p{margin:0 auto}
+.community-feed-panel .empty-state .react-secondary{margin-top:0}
+.share-panel{scroll-margin-top:20px}
+@media(max-width:620px){.discovery-actions{align-items:stretch;flex-direction:column}.discovery-switch{display:grid;grid-template-columns:1fr 1fr}.discovery-view-button{white-space:normal;padding:10px 7px}.discovery-share-button{width:100%}}
