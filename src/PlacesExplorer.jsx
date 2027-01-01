@@ -61,10 +61,6 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
           maps.importLibrary('geocoding'),
         ]);
         const { Place, SearchNearbyRankPreference } = await maps.importLibrary('places');
-
-        // Prefer the Maps JavaScript Geocoder, but fall back to Places Text Search
-        // when Geocoding is denied by the key's API restrictions. This keeps the
-        // browser key referrer-restricted and avoids calling the Geocoding REST API.
         let center = null;
         let geocoderError = null;
         try {
@@ -136,6 +132,14 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
     return () => { cancelled = true; };
   }, [apiKey, locationText, categories.join('|')]);
 
+  const followedIds = new Set(selectedStores.map(store => store.id));
+  const sortedPlaces = [...places].sort((a, b) => {
+    const aFollowed = followedIds.has(a.id);
+    const bFollowed = followedIds.has(b.id);
+    if (aFollowed !== bFollowed) return aFollowed ? -1 : 1;
+    return (a.displayName || '').localeCompare(b.displayName || '', undefined, { sensitivity: 'base' });
+  });
+
   const openMaps = place => {
     const url = place.googleMapsURI || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([place.displayName, place.formattedAddress].filter(Boolean).join(' '));
     window.open(url, '_blank', 'noopener,noreferrer');
@@ -151,7 +155,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
         <div className="places-map" ref={mapElement} aria-label="Map of nearby places" />
         {error && <p className="places-message" role="status">{error}</p>}
         {!error && !loading && places.length === 0 && <p className="places-message">No matching places found yet. Try a nearby town or select another subscribed category.</p>}
-        {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Within approximately 5 km</span></div>{places.map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
+        {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Followed places first, then alphabetical order</span></div>{sortedPlaces.map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
           <div className="place-result-marker">{index + 1}</div><div className="place-result-copy"><h3>{place.displayName || 'Local place'}</h3><p>{place.formattedAddress || 'Address unavailable'}</p><div className="place-result-meta">{place.rating ? <span>★ {place.rating}{place.userRatingCount ? ' (' + place.userRatingCount + ')' : ''}</span> : null}<span>{(place.primaryType || '').replaceAll('_', ' ')}</span>{place.businessStatus === 'OPERATIONAL' ? <span>Operational</span> : null}</div></div>{storeCategory && <button className={selectedStores.some(store => store.id === place.id) ? "place-follow followed" : "place-follow"} onClick={() => onToggleStore({id:place.id,name:place.displayName||"Local store",address:place.formattedAddress||"",url:place.googleMapsURI||""})}>{selectedStores.some(store => store.id === place.id) ? "Following ✓" : "＋ Follow"}</button>}<button className="place-open" onClick={() => openMaps(place)}>Map ↗</button>
         </article>)}</div>}
         <div className="places-attribution">Place information provided by Google Maps. Details and ratings may change.</div>
