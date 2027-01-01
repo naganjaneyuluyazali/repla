@@ -32,6 +32,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [mapReady, setMapReady] = useState(false);
+  const [showAllPlaces, setShowAllPlaces] = useState(false);
   const mapRef = useRef(null);
   const markersRef = useRef([]);
 
@@ -40,6 +41,7 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
     async function searchPlaces() {
       setError('');
       setPlaces([]);
+      setShowAllPlaces(false);
       setMapReady(false);
       if (!apiKey) {
         setError('Add a restricted Google Maps browser key in GitHub Actions secrets to enable live place discovery.');
@@ -155,9 +157,9 @@ export default function PlacesExplorer({ apiKey, locationText, categories = [], 
         <div className="places-map" ref={mapElement} aria-label="Map of nearby places" />
         {error && <p className="places-message" role="status">{error}</p>}
         {!error && !loading && places.length === 0 && <p className="places-message">No matching places found yet. Try a nearby town or select another subscribed category.</p>}
-        {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Followed places first, then alphabetical order</span></div>{sortedPlaces.map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
+        {places.length > 0 && <div className="places-results"><div className="places-results-title">{places.length} places found <span>Followed places first, then alphabetical order</span></div>{(showAllPlaces ? sortedPlaces : sortedPlaces.slice(0, 5)).map((place, index) => <article className="place-result" key={place.id || (place.displayName || 'place') + index}>
           <div className="place-result-marker">{index + 1}</div><div className="place-result-copy"><h3>{place.displayName || 'Local place'}</h3><p>{place.formattedAddress || 'Address unavailable'}</p><div className="place-result-meta">{place.rating ? <span>★ {place.rating}{place.userRatingCount ? ' (' + place.userRatingCount + ')' : ''}</span> : null}<span>{(place.primaryType || '').replaceAll('_', ' ')}</span>{place.businessStatus === 'OPERATIONAL' ? <span>Operational</span> : null}</div></div>{storeCategory && <button className={selectedStores.some(store => store.id === place.id) ? "place-follow followed" : "place-follow"} onClick={() => onToggleStore({id:place.id,name:place.displayName||"Local store",address:place.formattedAddress||"",url:place.googleMapsURI||""})}>{selectedStores.some(store => store.id === place.id) ? "Following ✓" : "＋ Follow"}</button>}<button className="place-open" onClick={() => openMaps(place)}>Map ↗</button>
-        </article>)}</div>}
+        </article>)}{sortedPlaces.length > 5 && <button type="button" className="react-secondary places-view-more" onClick={() => setShowAllPlaces(value => !value)}>{showAllPlaces ? 'Show less ↑' : 'View more (' + (sortedPlaces.length - 5) + ') ↓'}</button>}</div>}
         <div className="places-attribution">Place information provided by Google Maps. Details and ratings may change.</div>
       </>}
   </section>;
