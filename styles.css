@@ -42,3 +42,10 @@
 .places-attribution{padding-top:12px;margin-top:8px;border-top:1px solid var(--line);font-size:9px;line-height:1.5;color:#879188}
 .places-location-panel .react-field{margin-bottom:0}
 @media(max-width:520px){.places-map{height:270px}.place-result{gap:8px}.place-result-marker{flex-basis:27px;height:27px}.place-open{padding:7px}.places-results-title{align-items:flex-start;flex-direction:column;gap:3px}}
+
+/* Individual store subscriptions */
+.store-follow-note{margin-top:6px!important;font-weight:700;color:var(--green)!important}
+.place-follow{border:1px solid var(--green);border-radius:9px;background:#f4f8f3;padding:8px 10px;font-size:10px;font-weight:800;color:var(--green);white-space:nowrap}
+.place-follow.followed{background:var(--green);color:#fff}
+.place-result{flex-wrap:wrap}
+@media(max-width:520px){.place-follow{padding:7px 8px}}
